@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FANTASY NINJA | Elite Operations 2026</title>
+    <!-- Professional Stack -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary: #00ff88;
+            --secondary: #00d4ff;
+            --bg-dark: #030303;
+            --gold: #FFD700;
+            --silver: #E5E4E2;
+            --bronze: #CD7F32;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: white;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            margin: 0;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .font-heading { font-family: 'Orbitron', sans-serif; }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-track { background: #000; }
+        ::-webkit-scrollbar-thumb { background: #222; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--primary); }
+
+        #loader {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            background: #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+        }
+
+        .reveal { opacity: 0; transform: translateY(40px); }
+
+        .glass-nav {
+            background: rgba(3, 3, 3, 0.8);
+            backdrop-filter: blur(15px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        /* Leaderboard Ranking Colors */
+        .rank-row-1 { --rank-color: var(--gold); }
+        .rank-row-2 { --rank-color: var(--silver); }
+        .rank-row-3 { --rank-color: var(--bronze); }
+        .rank-row-others { --rank-color: var(--primary); }
+
+        .leaderboard-item {
+            position: relative;
+            border-bottom: 1px solid rgba(255,255,255,0.03);
+            transition: all 0.5s cubic-bezier(0.19, 1, 0.22, 1);
+        }
+
+        .leaderboard-item:hover {
+            background: linear-gradient(90deg, rgba(255,255,255,0.03) 0%, transparent 100%);
+            padding-left: 2rem;
+        }
+
+        .rank-number {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 900;
+            font-size: clamp(2rem, 8vw, 4rem);
+            line-height: 1;
+            opacity: 0.05;
+            transition: all 0.4s ease;
+            color: var(--rank-color);
+        }
+
+        .leaderboard-item:hover .rank-number {
+            opacity: 0.8;
+            filter: drop-shadow(0 0 20px var(--rank-color));
+            transform: translateX(-10px);
+        }
+
+        .rank-name {
+            color: var(--rank-color);
+            filter: brightness(1.2);
+        }
+
+        .stat-bar {
+            height: 2px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .stat-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            width: 0%;
+        }
+
+        .player-card {
+            background: #080808;
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            transition: all 0.7s cubic-bezier(0.19, 1, 0.22, 1);
+        }
+
+        .player-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-15px);
+            box-shadow: 0 40px 80px rgba(0, 0, 0, 0.8);
+        }
+
+        .custom-img {
+            object-fit: cover;
+            width: 100%;
+            height: 100%;
+            filter: grayscale(20%);
+            transition: filter 0.5s ease;
+        }
+        
+        .player-card:hover .custom-img {
+            filter: grayscale(0%);
+        }
+
+        @keyframes pulse-glow {
+            0% { box-shadow: 0 0 0px rgba(255, 215, 0, 0); }
+            50% { box-shadow: 0 0 30px rgba(255, 215, 0, 0.3); }
+            100% { box-shadow: 0 0 0px rgba(255, 215, 0, 0); }
+        }
+
+        .top-ninja-glow {
+            animation: pulse-glow 4s infinite ease-in-out;
+        }
+
+        .class-badge {
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .text-outline {
+            -webkit-text-stroke: 1px rgba(255,255,255,0.1);
+            color: transparent;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Professional Loader -->
+    <div id="loader">
+        <div class="text-4xl font-heading font-black italic mb-6 tracking-tighter">FANTASY<span class="text-[var(--primary)]">NINJA</span></div>
+        <div class="w-64 h-1 bg-white/5 rounded-full overflow-hidden">
+            <div id="loader-bar" class="h-full bg-[var(--primary)] w-0"></div>
+        </div>
+        <p class="mt-4 text-[9px] uppercase tracking-[0.6em] text-gray-600 font-bold">Synchronizing Global Assets</p>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="fixed w-full z-50 p-4 md:p-6 flex justify-between items-center glass-nav">
+        <div class="text-xl md:text-2xl font-black font-heading tracking-tighter italic">
+            FANTASY<span class="text-[var(--primary)]">NINJA</span>
+        </div>
+        <div class="flex space-x-6 md:space-x-12 font-heading text-[9px] md:text-[10px] uppercase tracking-[0.3em] font-bold">
+            <a href="#leaderboard" class="hover:text-[var(--primary)] transition-all">Rankings</a>
+            <a href="#roster" class="text-[var(--primary)] hover:brightness-125 transition-all">The Squad</a>
+        </div>
+    </nav>
+
+    <!-- Hero -->
+    <section class="min-h-screen flex flex-col items-center justify-center relative pt-20 px-6 overflow-hidden">
+        <div class="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(0,255,136,0.05)_0%,transparent_70%)]"></div>
+        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-[20vw] font-black font-heading text-outline select-none z-0">
+            ELITE
+        </div>
+        <h1 class="text-7xl md:text-[13rem] font-black font-heading text-center leading-none tracking-tighter reveal z-10" id="hero-title">
+            NINJA<br><span class="text-transparent bg-clip-text bg-gradient-to-r from-[var(--primary)] to-[var(--secondary)]">SQUAD</span>
+        </h1>
+        <p class="mt-10 text-gray-500 font-heading text-[10px] uppercase tracking-[0.5em] reveal z-10">Division 2026 — Performance Metrics</p>
+    </section>
+
+    <!-- Group Feature -->
+    <section class="max-w-7xl mx-auto px-4 md:px-6 mb-32 md:mb-56 reveal">
+        <div class="relative rounded-[2rem] md:rounded-[3.5rem] overflow-hidden border border-white/5 aspect-video md:aspect-[21/9] group shadow-2xl">
+            <img src="" id="group-img-tag" class="custom-img opacity-50 group-hover:opacity-80 transition-all duration-1000" alt="Squad Collective" onerror="this.src='https://lh3.googleusercontent.com/d/1AI4pB7ld35y8amSCvQQRbuOPQwa47SLD'">
+            <div class="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent"></div>
+            <div class="absolute bottom-8 left-8 md:bottom-16 md:left-16">
+                <h2 class="text-3xl md:text-7xl font-heading font-black italic tracking-tighter uppercase">Squad Snapshot</h2>
+                <p class="text-[var(--primary)] font-bold tracking-[0.5em] text-[10px] md:text-[11px] uppercase mt-2 md:mt-4">Verified Unit Archives</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- LEADERBOARD Section -->
+    <section id="leaderboard" class="max-w-5xl mx-auto px-6 py-12 md:py-24 reveal">
+        <div class="mb-16 md:mb-24 text-center">
+            <h2 class="text-5xl md:text-7xl font-heading font-black italic tracking-tighter uppercase">The <span class="text-[var(--primary)]">Rankings</span></h2>
+            <div class="h-[1px] w-32 md:w-48 bg-gradient-to-r from-transparent via-[var(--primary)] to-transparent mx-auto mt-6 md:mt-8"></div>
+        </div>
+        <div class="space-y-2" id="leaderboard-content">
+            <!-- Dynamic Data -->
+        </div>
+    </section>
+
+    <!-- ROSTER Section -->
+    <section id="roster" class="max-w-7xl mx-auto px-6 py-20 md:py-32">
+        <div class="flex items-center justify-between mb-16 md:mb-28 reveal">
+            <h2 class="text-4xl md:text-6xl font-heading font-black tracking-tighter italic uppercase">The <span class="text-[var(--primary)]">Roster</span></h2>
+            <div class="hidden md:block h-[1px] flex-grow mx-16 bg-white/5"></div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10 md:gap-20" id="roster-grid">
+            <!-- Dynamic Data -->
+        </div>
+    </section>
+
+    <footer class="py-24 md:py-40 text-center border-t border-white/5 opacity-20 text-[8px] md:text-[9px] tracking-[1em] font-heading uppercase px-4">
+        Agency Performance Hub — All Rights Reserved 2026
+    </footer>
+
+    <script>
+        /**
+         * getDriveLink: Updated to standard cross-origin compatible format
+         */
+        const getDriveLink = (id) => `https://lh3.googleusercontent.com/u/0/d/${id}`;
+
+        const players = [
+            { id: "1", name: "Rayhan Ahmed Abid", pos: "ST", num: 7, exp: "7 Years+", type: "Lionel Messi", rating: 90, imgId: "1WWJma6aWZOSD3fES1IAkNXlbm8ffON9h", typeImgId: "1EujKFBsEEeokPLMkl_V52yaNnZ6DQt9u", stats: {PAC:89, SHO:93, PAS:88, DRI:91, DEF:77, PHY:88}, skills: ["Rainbow flick", "Elastico", "Lane change"] },
+            { id: "2", name: "Saiful Islam", pos: "LW", num: 10, exp: "7 Years+", type: "Neymar Junior", rating: 89, imgId: "105UzwXVHXnKGuS0bYpbbhc5j7gma_S2Q", typeImgId: "1RIEECbV5ypd-AiqEhdGKOBtXhFlBzvXh", stats: {PAC:90, SHO:89, PAS:85, DRI:89, DEF:80, PHY:79}, skills: ["Lane change", "Nutmeg", "Fake shoot"] },
+            { id: "3", name: "MD Yasin Khan", pos: "MID", num: 8, exp: "7 Years+", type: "Jude Bellingham", rating: 88, imgId: "1ocBWyTB7XSrdMGWRO9ogFlVnyelp3t7D", typeImgId: "1f1kS0nWyC4WbCfHXLKuHZUXXA5ARrZA1", stats: {PAC:80, SHO:87, PAS:78, DRI:82, DEF:77, PHY:69}, skills: ["Fake shoot", "Lane change"] },
+            { id: "4", name: "Rifat Hossain", pos: "LW", num: 11, exp: "5 Years+", type: "Coutinho", rating: 88, imgId: "16pzlJTV3szPGzpjXJRWadkKDZR5Xvvh9", typeImgId: "1cmxDlin5OlbU1TPGctDDNnpp8w0qS5T2", stats: {PAC:86, SHO:87, PAS:82, DRI:83, DEF:77, PHY:79}, skills: ["Fake shoot", "Lane change"] },
+            { id: "5", name: "Siam Ahmed", pos: "CB", num: 4, exp: "5 Years+", type: "Sergio Ramos", rating: 87, imgId: "1i9ARiGeffZcjfjihFVCs6s6MQSehswi7", typeImgId: "1g97HxH-tGIDKnUcEfrbXlFbzgRn1pChs", stats: {PAC:85, SHO:85, PAS:79, DRI:80, DEF:91, PHY:90}, skills: ["Back heel", "Lane change"] }
+        ];
+
+        const groupImgId = "1AI4pB7ld35y8amSCvQQRbuOPQwa47SLD";
+
+        document.addEventListener("DOMContentLoaded", () => {
+            gsap.registerPlugin(ScrollTrigger);
+            
+            // Set Group Image
+            const groupImg = document.getElementById('group-img-tag');
+            groupImg.src = getDriveLink(groupImgId);
+
+            // Populate Leaderboard
+            const lbContainer = document.getElementById('leaderboard-content');
+            const sorted = [...players].sort((a,b) => b.rating - a.rating);
+            
+            sorted.forEach((p, i) => {
+                const rankType = (i + 1 <= 3) ? `rank-row-${i + 1}` : 'rank-row-others';
+                const pulseClass = (i === 0) ? 'top-ninja-glow' : '';
+                
+                lbContainer.innerHTML += `
+                    <div class="leaderboard-item ${rankType} flex items-center justify-between py-6 md:py-8 px-4 md:px-6 reveal">
+                        <div class="flex items-center space-x-6 md:space-x-12">
+                            <span class="rank-number">${i+1}</span>
+                            <div class="flex items-center space-x-4 md:space-x-8">
+                                <div class="w-12 h-12 md:w-16 md:h-16 rounded-full overflow-hidden border-2 border-[var(--rank-color)] ${pulseClass} flex-shrink-0">
+                                    <img src="${getDriveLink(p.imgId)}" class="custom-img" alt="${p.name}" onerror="this.src='https://lh3.googleusercontent.com/d/${p.imgId}'">
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-lg md:text-2xl uppercase tracking-tighter rank-name truncate max-w-[150px] md:max-w-none">${p.name}</h4>
+                                    <p class="text-[8px] md:text-[10px] text-gray-500 uppercase tracking-widest font-bold mt-1">${p.pos} • ${p.type}</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="text-right flex-shrink-0">
+                            <div class="font-heading font-black text-2xl md:text-4xl" style="color: var(--rank-color)">${p.rating}</div>
+                            <div class="text-[7px] md:text-[8px] text-gray-600 font-black uppercase tracking-widest">RATING</div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            // Populate Roster
+            const rosterGrid = document.getElementById('roster-grid');
+            players.forEach(p => {
+                rosterGrid.innerHTML += `
+                    <div class="player-card rounded-[2.5rem] md:rounded-[3rem] overflow-hidden reveal">
+                        <div class="relative aspect-square overflow-hidden bg-zinc-900">
+                            <img src="${getDriveLink(p.imgId)}" class="custom-img" alt="${p.name}" onerror="this.src='https://lh3.googleusercontent.com/d/${p.imgId}'">
+                            <div class="absolute inset-0 bg-gradient-to-t from-[#0a0a0a] via-transparent to-transparent"></div>
+                            
+                            <!-- Rating Badge -->
+                            <div class="absolute top-6 right-6 md:top-8 md:right-8 w-12 h-12 md:w-16 md:h-16 bg-black/90 border border-[var(--primary)] flex items-center justify-center font-heading font-black text-xl md:text-3xl text-[var(--primary)] shadow-2xl" style="clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);">
+                                ${p.rating}
+                            </div>
+
+                            <!-- Class Badge -->
+                            <div class="absolute bottom-6 left-6 md:bottom-8 md:left-8 flex items-center space-x-3 md:space-x-4 class-badge p-2 md:p-3 rounded-xl md:rounded-2xl">
+                                <div class="w-10 h-10 md:w-12 md:h-12 rounded-full overflow-hidden border border-[var(--secondary)]">
+                                    <img src="${getDriveLink(p.typeImgId)}" class="custom-img" onerror="this.src='https://lh3.googleusercontent.com/d/${p.typeImgId}'">
+                                </div>
+                                <div class="text-[9px] md:text-[10px] font-black uppercase tracking-widest">
+                                    <div class="text-gray-500 mb-0.5">ELITE CLASS</div>
+                                    <div class="text-[var(--secondary)]">${p.type}</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="p-8 md:p-10">
+                            <h3 class="font-heading font-black text-2xl md:text-3xl mb-1 truncate tracking-tighter uppercase">${p.name}</h3>
+                            <p class="text-[10px] md:text-[11px] text-[var(--primary)] font-black mb-8 md:mb-10 tracking-[0.3em] uppercase">${p.pos} • UNIT NO ${p.num} • ${p.exp}</p>
+                            
+                            <div class="grid grid-cols-2 gap-x-6 md:gap-x-10 gap-y-6 mb-8 md:mb-10">
+                                ${Object.entries(p.stats).map(([l, v]) => `
+                                    <div>
+                                        <div class="flex justify-between text-[9px] md:text-[10px] font-black uppercase mb-2 text-gray-500">
+                                            <span>${l}</span><span>${v}</span>
+                                        </div>
+                                        <div class="stat-bar"><div class="stat-fill" data-width="${v}%"></div></div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                            
+                            <div class="flex flex-wrap gap-2 md:gap-2.5">
+                                ${p.skills.map(s => `<span class="text-[8px] md:text-[9px] px-3 md:px-4 py-1 md:py-1.5 bg-white/[0.03] border border-white/10 rounded-full uppercase text-gray-400 font-bold tracking-wider">${s}</span>`).join('')}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            // Master Animation Controller
+            gsap.to("#loader-bar", {
+                width: "100%",
+                duration: 2,
+                ease: "power3.inOut",
+                onComplete: () => {
+                    gsap.to("#loader", { 
+                        opacity: 0, 
+                        duration: 0.6, 
+                        onComplete: () => {
+                            document.getElementById('loader').style.display = 'none';
+                            initMainReveal();
+                        }
+                    });
+                }
+            });
+
+            function initMainReveal() {
+                gsap.utils.toArray(".reveal").forEach(el => {
+                    gsap.to(el, {
+                        opacity: 1, 
+                        y: 0,
+                        duration: 1.2,
+                        ease: "power4.out",
+                        scrollTrigger: {
+                            trigger: el,
+                            start: "top 95%"
+                        }
+                    });
+                });
+
+                gsap.utils.toArray(".stat-fill").forEach(bar => {
+                    gsap.to(bar, {
+                        width: bar.dataset.width,
+                        duration: 1.5,
+                        ease: "expo.out",
+                        scrollTrigger: {
+                            trigger: bar,
+                            start: "top 98%"
+                        }
+                    });
+                });
+            }
+        });
+    </script>
+</body>
+</html>
+
